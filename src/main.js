@@ -3,6 +3,7 @@ import "./styles.css";
 import { initHorizontalScene } from "./animations/horizontalScene.js";
 import { initAsciiField } from "./background/asciiField.js";
 import { portfolioContent } from "./content/portfolioContent.js";
+import { initSmoothScroll } from "./scroll/initSmoothScroll.js";
 
 const app = document.querySelector("#app");
 const canvas = document.querySelector(".ascii-field");
@@ -23,17 +24,30 @@ enhanceTextReveal(app);
 
 let disposeAscii = () => {};
 let disposeScene = () => {};
+let disposeSmoothScroll = () => {};
+let smoothScrollTo = (target) => {
+  const top = typeof target === "number" ? target : 0;
+  window.scrollTo({ top, behavior: "auto" });
+};
 
 function mountInteractions() {
   disposeAscii();
   disposeScene();
+  disposeSmoothScroll();
+
+  const smoothScroll = initSmoothScroll({
+    reduceMotion: reduceMotionQuery.matches
+  });
+  disposeSmoothScroll = smoothScroll.destroy;
+  smoothScrollTo = smoothScroll.scrollTo;
 
   disposeAscii = initAsciiField(canvas, {
     reduceMotion: reduceMotionQuery.matches
   });
 
   disposeScene = initHorizontalScene(document.querySelector(".site-shell"), {
-    reduceMotion: reduceMotionQuery.matches
+    reduceMotion: reduceMotionQuery.matches,
+    scrollTo: smoothScrollTo
   });
 }
 
@@ -50,6 +64,7 @@ if (typeof reduceMotionQuery.addEventListener === "function") {
 window.addEventListener("beforeunload", () => {
   disposeAscii();
   disposeScene();
+  disposeSmoothScroll();
 });
 
 function enhanceTextReveal(root) {

@@ -10,6 +10,7 @@ export function initHorizontalScene(root, options = {}) {
 
   const reduceMotion =
     options.reduceMotion ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scrollTo = options.scrollTo;
   const stage = root.querySelector("[data-stage]");
   const track = root.querySelector("[data-track]");
   const panels = gsap.utils.toArray("[data-panel]", track);
@@ -129,10 +130,14 @@ export function initHorizontalScene(root, options = {}) {
       const targetProgress = target.index / maxIndex;
       const top = trigger.start + (trigger.end - trigger.start) * targetProgress;
 
-      window.scrollTo({
-        top,
-        behavior: reduceMotion ? "auto" : "smooth"
-      });
+      if (scrollTo) {
+        scrollTo(top);
+      } else {
+        window.scrollTo({
+          top,
+          behavior: reduceMotion ? "auto" : "smooth"
+        });
+      }
     };
 
     root.addEventListener("click", onClick);
